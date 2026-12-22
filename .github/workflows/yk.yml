@@ -137,7 +137,9 @@ jobs:
 
         #########################################################################################
 
-        sudo ./clear_tree
+        # clear_tree 可能因 libssl/openssl-1.1.1 缺少 Makefile 导致 distclean 失败，
+        # 这里忽略清理阶段的非致命错误，继续编译
+        sudo ./clear_tree || true
         sudo ./build_firmware_modify $TNAME 0
         sudo mv -f images/*.trx /opt/images/
 
