@@ -86,6 +86,10 @@ jobs:
         echo "CONFIG_FIRMWARE_INCLUDE_TROJAN=n" >> .config
         echo "CONFIG_FIRMWARE_INCLUDE_TAILSCALE=n" >> .config
 
+        # 关闭 OpenVPN，避免 lz4.h 缺失导致编译失败
+        sed -i '/CONFIG_FIRMWARE_INCLUDE_OPENVPN/d' .config
+        echo "CONFIG_FIRMWARE_INCLUDE_OPENVPN=n" >> .config
+
         # 其他明确关闭的插件
         sed -i '/CONFIG_FIRMWARE_INCLUDE_MINIDLNA/d' .config
         sed -i '/CONFIG_FIRMWARE_INCLUDE_DNSFORWARDER/d' .config
@@ -134,6 +138,9 @@ jobs:
         echo "CONFIG_FIRMWARE_INCLUDE_MTR=n" >> .config
         echo "CONFIG_FIRMWARE_INCLUDE_SOCAT=n" >> .config
         echo "CONFIG_FIRMWARE_INCLUDE_SRELAY=n" >> .config
+
+        # 打印确认
+        grep -E 'OPENVPN|SHADOWSOCKS|V2RAY|TROJAN|MINIDLNA' .config || true
 
         #########################################################################################
 
