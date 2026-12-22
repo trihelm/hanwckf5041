@@ -23,24 +23,37 @@ jobs:
         sudo apt-get -y install unzip libtool-bin curl cmake gperf gawk flex bison nano xxd \
         cpio git python3-docutils gettext automake autopoint texinfo build-essential help2man \
         pkg-config zlib1g-dev libgmp3-dev libmpc-dev libmpfr-dev libncurses5-dev libltdl-dev gcc-multilib libev-dev
+
     - name: Clone source code
       run: |
         git clone --depth=1 https://github.com/chongshengB/rt-n56u.git /opt/rt-n56u
-        #wget https://raw.githubusercontent.com/hanwckf/rt-n56u/master/trunk/user/htop/htop-3.0.2.tar.gz
-        #mv htop-3.0.2.tar.gz /opt/rt-n56u/trunk/user/htop/
-        #cd /opt/rt-n56u/toolchain-mipsel
-        #mkdir -p toolchain-3.4.x
-        #wget https://github.com/hanwckf/padavan-toolchain/releases/download/v1.0/mipsel-linux-uclibc.tar.xz
-        #tar -xvf mipsel-linux-uclibc.tar.xz -C toolchain-3.4.x
-        #mkdir -p /opt/images/
+
+        # 可选：htop 源码，按你原配置保留注释
+        # wget https://raw.githubusercontent.com/hanwckf/rt-n56u/master/trunk/user/htop/htop-3.0.2.tar.gz
+        # mv htop-3.0.2.tar.gz /opt/rt-n56u/trunk/user/htop/
+
         sh /opt/rt-n56u/trunk/tools/shellcheck.sh
+
         cd /opt/rt-n56u/toolchain-mipsel
         sh dl_toolchain.sh
+
+        # 提前下载 Go 工具链，避免 build 时从 gomirrors.org 下载到坏文件
         mkdir -p /opt/rt-n56u/trunk/tools/go
         cd /opt/rt-n56u/trunk/tools/go
-        #rm -f go1.15.2.linux-amd64.tar.gz
-        curl -O https://mirrors.ustc.edu.cn/golang/go1.15.2.linux-amd64.tar.gz
-        #curl --create-dirs -L https://mirrors.ustc.edu.cn/golang/go1.15.2.linux-amd64.tar.gz -o /opt/rt-n56u/trunk/tools/go/go1.15.2.linux-amd64.tar.gz
+        rm -f go1.15.2.linux-amd64.tar.gz
+
+        curl -fL --retry 3 --connect-timeout 20 \
+          https://mirrors.ustc.edu.cn/golang/go1.15.2.linux-amd64.tar.gz \
+          -o go1.15.2.linux-amd64.tar.gz \
+        || curl -fL --retry 3 --connect-timeout 20 \
+          https://dl.google.com/go/go1.15.2.linux-amd64.tar.gz \
+          -o go1.15.2.linux-amd64.tar.gz
+
+        file go1.15.2.linux-amd64.tar.gz
+        gzip -t go1.15.2.linux-amd64.tar.gz
+
+        # 确保输出目录存在
+        mkdir -p /opt/images/
 
     - name: Build Firmware
       env:
