@@ -27,7 +27,7 @@ jobs:
     - name: Clone source code
       run: |
         git clone --depth=1 https://github.com/chongshengB/rt-n56u.git /opt/rt-n56u
-
+        echo "CONFIG_32M_REBOOT_FIXUP=y" >> /opt/rt-n56u/trunk/configs/templates/K2P-USB-5.0.config
         # htop 源码（HTOP=n 时其实用不到，保留无害）
         wget https://raw.githubusercontent.com/hanwckf/rt-n56u/master/trunk/user/htop/htop-3.0.2.tar.gz
         mv htop-3.0.2.tar.gz /opt/rt-n56u/trunk/user/htop/
